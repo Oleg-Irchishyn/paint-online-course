@@ -63,6 +63,18 @@ export interface SettingsMessage {
   settings: SettingsPayload;
 }
 
+export interface RoomSettingsSnapshot {
+  fillColor?: string;
+  strokeColor?: string;
+  lineWidth?: number;
+}
+
+export interface SettingsSyncMessage {
+  method: "settings-sync";
+  id: string;
+  settings: RoomSettingsSnapshot;
+}
+
 export interface DrawMessage {
   method: "draw";
   id: string;
@@ -75,4 +87,4 @@ export interface ConnectionMessage {
   message: string;
 }
 
-export type WSResponse = DrawMessage | ConnectionMessage | SettingsMessage;
+export type WSResponse = DrawMessage | ConnectionMessage | SettingsMessage | SettingsSyncMessage;

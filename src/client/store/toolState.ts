@@ -1,44 +1,14 @@
 import { makeAutoObservable } from "mobx";
 import Tool from "../tools/Tool";
 
-const STORAGE_KEY = "paint-online:toolSettings";
-
-interface StoredSettings {
-  strokeColor: string;
-  fillColor: string;
-  lineWidth: number;
-}
-
-const loadStoredSettings = (): Partial<StoredSettings> => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-};
-
 class ToolState {
   tool: Tool | null = null;
-  strokeColor: string;
-  fillColor: string;
-  lineWidth: number;
+  strokeColor: string = "#000000";
+  fillColor: string = "#000000";
+  lineWidth: number = 1;
 
   constructor() {
-    const stored = loadStoredSettings();
-    this.strokeColor = stored.strokeColor ?? "#000000";
-    this.fillColor = stored.fillColor ?? "#000000";
-    this.lineWidth = stored.lineWidth ?? 1;
     makeAutoObservable(this);
-  }
-
-  private persist() {
-    const settings: StoredSettings = {
-      strokeColor: this.strokeColor,
-      fillColor: this.fillColor,
-      lineWidth: this.lineWidth,
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   }
 
   setTool(tool: Tool) {
@@ -55,7 +25,6 @@ class ToolState {
     if (this.tool) {
       this.tool.strokeColor = color;
     }
-    this.persist();
   }
 
   setFillColor(color: string) {
@@ -63,7 +32,6 @@ class ToolState {
     if (this.tool) {
       this.tool.fillColor = color;
     }
-    this.persist();
   }
 
   setLineWidth(width: string | number) {
@@ -77,7 +45,6 @@ class ToolState {
     if (this.tool) {
       this.tool.lineWidth = numWidth;
     }
-    this.persist();
   }
 }
 

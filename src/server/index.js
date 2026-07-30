@@ -10,6 +10,8 @@ const app = express();
 const { getWss } = expressWsInstance(app);
 const aWss = getWss();
 
+const roomSettings = new Map();
+
 app.use(express.json({ limit: '10mb' }));
 app.use(cors({
     credentials: true,
@@ -32,9 +34,36 @@ app.ws('/websocket', (ws, req) => {
             const parsedMsg = JSON.parse(msg);
 
             switch (parsedMsg.method) {
-                case 'connection':
+                case 'connection': {
+                    const savedSettings = roomSettings.get(parsedMsg.id);
+                    if (savedSettings) {
+                        ws.send(JSON.stringify({
+                            method: 'settings-sync',
+                            id: parsedMsg.id,
+                            settings: savedSettings
+                        }));
+                    }
+                    aWss.clients.forEach((client) => {
+                        if (client.id === parsedMsg.id) {
+                            client.send(JSON.stringify(parsedMsg));
+                        }
+                    });
+                    break;
+                }
+                case 'settings': {
+                    const { type, value } = parsedMsg.settings ?? {};
+                    if ((type === 'fillColor' || type === 'strokeColor' || type === 'lineWidth') && value !== undefined) {
+                        const current = roomSettings.get(parsedMsg.id) ?? {};
+                        roomSettings.set(parsedMsg.id, { ...current, [type]: value });
+                    }
+                    aWss.clients.forEach((client) => {
+                        if (client.id === parsedMsg.id) {
+                            client.send(JSON.stringify(parsedMsg));
+                        }
+                    });
+                    break;
+                }
                 case 'draw':
-                case 'settings':
                     aWss.clients.forEach((client) => {
                         if (client.id === parsedMsg.id) {
                             client.send(JSON.stringify(parsedMsg));

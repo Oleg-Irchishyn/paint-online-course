@@ -147,6 +147,14 @@ export const useCanvas = (canvasRef: RefObject<HTMLCanvasElement | null>) => {
                         handleSettingsMessage(msg.settings);
                         break;
 
+                    case 'settings-sync': {
+                        const { fillColor, strokeColor, lineWidth } = msg.settings;
+                        if (fillColor !== undefined) toolState.setFillColor(fillColor);
+                        if (strokeColor !== undefined) toolState.setStrokeColor(strokeColor);
+                        if (lineWidth !== undefined) toolState.setLineWidth(lineWidth);
+                        break;
+                    }
+
                     case 'draw': {
                         const ctx = canvasRef.current?.getContext('2d') || null;
                         handleDrawMessage(msg.figure, ctx);
