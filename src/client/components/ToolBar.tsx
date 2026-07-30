@@ -5,6 +5,7 @@ import "../styles/toolbar.scss";
 import useToolBar from "../hooks/useToolbar";
 import { ToolbarButton } from "./ToolbarButton";
 import { TOOLS_CONFIG } from "../const/toolbar";
+import toolState from "../store/toolState";
 
 export const ToolBar = observer(() => {
     const { changeTool, changeColor, SYSTEM_BUTTONS_CONFIG } = useToolBar();
@@ -21,7 +22,7 @@ export const ToolBar = observer(() => {
 
             <div className="toolbar-color-container">
                 <label className="toolbar__label" htmlFor="toolbar-color">Palette:</label>
-                <input id="toolbar-color" onInput={changeColor} type="color" />
+                <input id="toolbar-color" onInput={changeColor} type="color" value={toolState.fillColor} />
             </div>
 
             {SYSTEM_BUTTONS_CONFIG.map((btn) => (
