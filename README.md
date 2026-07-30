@@ -1,73 +1,92 @@
-# React + TypeScript + Vite
+# Paint Online
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Односторінковий застосунок для спільного малювання в реальному часі. Кожна кімната має свій URL (`/:id`), усі, хто відкрили одне посилання, малюють на спільному canvas і бачать зміни один одного миттєво через WebSocket.
 
-Currently, two official plugins are available:
+**Демо:** https://oleg-irchishyn.github.io/paint-online-course/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Можливості
 
-## React Compiler
+- Інструменти: пензель, лінія, прямокутник, коло, ластик
+- Малювання синхронізується між усіма учасниками кімнати через WebSocket
+- Налаштування (товщина лінії, колір обводки/заливки) теж синхронізуються по кімнаті — новий учасник одразу підхоплює поточні налаштування
+- Canvas зберігається на сервері (PNG) і підвантажується при відкритті кімнати
+- Undo/Redo, збереження малюнка як PNG-файлу
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Стек
 
-## Expanding the ESLint configuration
+- **Клієнт:** React 19, TypeScript, MobX, React Router, Vite, SCSS/Bootstrap
+- **Сервер:** Express 5, `express-ws` (WebSocket), Node.js
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Структура проєкту
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+  client/   # React-застосунок (компоненти, hooks, store, tools)
+  server/   # Express + WebSocket сервер
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Це монорепо з єдиним `package.json` — клієнт і сервер запускаються окремими процесами, але встановлюються та білдяться разом.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Локальний запуск
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Вимоги
+
+- Node.js ≥ 22
+
+### 1. Встановити залежності
+
+```bash
+npm install
 ```
+
+### 2. Налаштувати змінні середовища
+
+Скопіюйте приклад і за потреби відредагуйте:
+
+```bash
+cp .env.example .env
+```
+
+| Змінна | Призначення | Значення за замовчуванням |
+|---|---|---|
+| `VITE_PORT` | Порт dev-сервера клієнта (Vite) | `3000` |
+| `SERVER_PORT` | Порт бекенду (локально) | `5000` |
+| `CLIENT_URL` | Origin клієнта, дозволений у CORS на сервері | `http://localhost:3000` |
+| `VITE_SERVER_URL` | URL бекенду для HTTP-запитів клієнта (завантаження/збереження canvas) | `http://localhost:5000` |
+| `VITE_WEB_SOCKET_URL` | URL бекенду для WebSocket-з'єднання | `ws://localhost:5000` |
+
+### 3. Запустити клієнт і сервер разом
+
+```bash
+npm run dev
+```
+
+Підніме одночасно:
+- клієнт (Vite dev-сервер) на `http://localhost:3000`
+- сервер (Express + WebSocket, з автоперезапуском через nodemon) на `http://localhost:5000`
+
+Vite-конфіг вже проксує `/api` та `/websocket` на `localhost:5000`, тому CORS/WS у dev-режимі працює з коробки.
+
+Відкрийте `http://localhost:3000` — застосунок сам перенаправить на випадкову кімнату (`/:id`). Щоб перевірити спільне малювання, відкрийте той самий URL у другій вкладці/вікні.
+
+### Запуск окремо
+
+```bash
+npm run client   # тільки клієнт (Vite)
+npm run server   # тільки сервер (nodemon, розробка)
+```
+
+## Продакшн-білд
+
+```bash
+npm run build     # tsc + vite build → dist/
+npm run preview   # локальний перегляд продакшн-білду
+npm run server:prod   # запуск сервера в production-режимі (без nodemon)
+```
+
+## Деплой
+
+- **Клієнт** деплоїться на GitHub Pages через GitHub Actions (`.github/workflows/deploy-pages.yml`) при кожному push у `main`.
+- **Сервер** задеплоєний на [Render](https://render.com) як Node Web Service (`npm run server:prod`), автодеплой з `main`.
+
+Для продакшену `VITE_SERVER_URL`/`VITE_WEB_SOCKET_URL` задаються як GitHub Actions repository variables, а `CLIENT_URL` на Render вказує на адресу GitHub Pages — див. `.env.example` для прикладу продакшн-значень.
