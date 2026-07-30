@@ -1,92 +1,49 @@
 # Paint Online
 
-Односторінковий застосунок для спільного малювання в реальному часі. Кожна кімната має свій URL (`/:id`), усі, хто відкрили одне посилання, малюють на спільному canvas і бачать зміни один одного миттєво через WebSocket.
+A real-time collaborative drawing app. Each room has its own URL (`/:id`) — everyone who opens the same link draws on a shared canvas and sees each other's changes instantly over WebSocket.
 
-**Демо:** https://oleg-irchishyn.github.io/paint-online-course/
+**Demo:** https://oleg-irchishyn.github.io/paint-online-course/
 
-## Можливості
+## Features
 
-- Інструменти: пензель, лінія, прямокутник, коло, ластик
-- Малювання синхронізується між усіма учасниками кімнати через WebSocket
-- Налаштування (товщина лінії, колір обводки/заливки) теж синхронізуються по кімнаті — новий учасник одразу підхоплює поточні налаштування
-- Canvas зберігається на сервері (PNG) і підвантажується при відкритті кімнати
-- Undo/Redo, збереження малюнка як PNG-файлу
+- Tools: brush, line, rectangle, circle, eraser
+- Real-time drawing sync between everyone in a room via WebSocket
+- Tool settings (line width, stroke/fill color) also sync per room — new participants get the current settings right away
+- Canvas is saved as a PNG on the server and reloaded when a room is opened
+- Undo/redo, save drawing as PNG
 
-## Стек
+## Stack
 
-- **Клієнт:** React 19, TypeScript, MobX, React Router, Vite, SCSS/Bootstrap
-- **Сервер:** Express 5, `express-ws` (WebSocket), Node.js
+- **Client:** React 19, TypeScript, MobX, React Router, Vite
+- **Server:** Express 5, `express-ws` (WebSocket)
 
-## Структура проєкту
+This is a single-package monorepo — client and server run as separate processes but share one `package.json`.
 
-```
-src/
-  client/   # React-застосунок (компоненти, hooks, store, tools)
-  server/   # Express + WebSocket сервер
-```
+## Running locally
 
-Це монорепо з єдиним `package.json` — клієнт і сервер запускаються окремими процесами, але встановлюються та білдяться разом.
-
-## Локальний запуск
-
-### Вимоги
-
-- Node.js ≥ 22
-
-### 1. Встановити залежності
+**Requirements:** Node.js ≥ 22
 
 ```bash
 npm install
+cp .env.example .env   # adjust if needed
+npm run dev             # client (Vite, :3000) + server (nodemon, :5000)
 ```
 
-### 2. Налаштувати змінні середовища
+Open `http://localhost:3000` — it redirects to a random room. Open the same URL in a second tab to test real-time sync.
 
-Скопіюйте приклад і за потреби відредагуйте:
+Run separately: `npm run client` or `npm run server`.
 
-```bash
-cp .env.example .env
-```
-
-| Змінна | Призначення | Значення за замовчуванням |
+| Env var | Purpose | Default |
 |---|---|---|
-| `VITE_PORT` | Порт dev-сервера клієнта (Vite) | `3000` |
-| `SERVER_PORT` | Порт бекенду (локально) | `5000` |
-| `CLIENT_URL` | Origin клієнта, дозволений у CORS на сервері | `http://localhost:3000` |
-| `VITE_SERVER_URL` | URL бекенду для HTTP-запитів клієнта (завантаження/збереження canvas) | `http://localhost:5000` |
-| `VITE_WEB_SOCKET_URL` | URL бекенду для WebSocket-з'єднання | `ws://localhost:5000` |
+| `VITE_SERVER_URL` | Client → server HTTP requests | `http://localhost:5000` |
+| `VITE_WEB_SOCKET_URL` | Client → server WebSocket | `ws://localhost:5000` |
+| `CLIENT_URL` | Allowed CORS origin on the server | `http://localhost:3000` |
 
-### 3. Запустити клієнт і сервер разом
+## Build & deploy
 
 ```bash
-npm run dev
+npm run build         # tsc + vite build -> dist/
+npm run server:prod   # production server (no nodemon)
 ```
 
-Підніме одночасно:
-- клієнт (Vite dev-сервер) на `http://localhost:3000`
-- сервер (Express + WebSocket, з автоперезапуском через nodemon) на `http://localhost:5000`
-
-Vite-конфіг вже проксує `/api` та `/websocket` на `localhost:5000`, тому CORS/WS у dev-режимі працює з коробки.
-
-Відкрийте `http://localhost:3000` — застосунок сам перенаправить на випадкову кімнату (`/:id`). Щоб перевірити спільне малювання, відкрийте той самий URL у другій вкладці/вікні.
-
-### Запуск окремо
-
-```bash
-npm run client   # тільки клієнт (Vite)
-npm run server   # тільки сервер (nodemon, розробка)
-```
-
-## Продакшн-білд
-
-```bash
-npm run build     # tsc + vite build → dist/
-npm run preview   # локальний перегляд продакшн-білду
-npm run server:prod   # запуск сервера в production-режимі (без nodemon)
-```
-
-## Деплой
-
-- **Клієнт** деплоїться на GitHub Pages через GitHub Actions (`.github/workflows/deploy-pages.yml`) при кожному push у `main`.
-- **Сервер** задеплоєний на [Render](https://render.com) як Node Web Service (`npm run server:prod`), автодеплой з `main`.
-
-Для продакшену `VITE_SERVER_URL`/`VITE_WEB_SOCKET_URL` задаються як GitHub Actions repository variables, а `CLIENT_URL` на Render вказує на адресу GitHub Pages — див. `.env.example` для прикладу продакшн-значень.
+Client deploys to GitHub Pages via GitHub Actions on every push to `main`; the server runs on Render with auto-deploy from `main`.
