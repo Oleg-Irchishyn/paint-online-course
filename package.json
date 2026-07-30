@@ -1,0 +1,59 @@
+{
+  "name": "paint-online-course",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "client": "vite",
+    "server": "cross-env NODE_ENV=development npx nodemon ./src/server/index.js",
+    "server:prod": "cross-env NODE_ENV=production node ./src/server/index.js",
+    "dev": "concurrently \"npm run client\" \"npm run server\"",
+    "build": "tsc && vite build && node scripts/copy-404.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@types/axios": "^0.9.36",
+    "axios": "^1.17.0",
+    "bcrypt": "^6.0.0",
+    "bootstrap": "^5.3.8",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "express-ws": "^5.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "mobx": "^6.15.4",
+    "mobx-react-lite": "^4.1.1",
+    "mongodb": "^7.2.0",
+    "mongoose": "^9.6.2",
+    "react": "^19.2.6",
+    "react-bootstrap": "^2.10.10",
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.18.2",
+    "typewriter-effect": "^2.22.0",
+    "uuid": "^14.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express-ws": "^3.0.6",
+    "@types/node": "^24.12.3",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "nodemon": "^3.1.14",
+    "sass": "^1.101.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^8.0.12"
+  }
+}

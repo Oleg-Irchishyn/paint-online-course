@@ -1,0 +1,102 @@
+@import "./variables.scss";
+
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/transitions";
+
+@import "bootstrap/scss/modal";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/close";
+
+.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+}
+
+.modal-dialog {
+  margin-top: 10%;
+}
+
+.modal-content {
+  background-color: $panel-background;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  box-shadow: $shadow-lg;
+  overflow: hidden;
+}
+
+.modal-header {
+  border-bottom: 1px solid $border-color;
+  padding: 20px 24px;
+
+  .modal-title {
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: #1f2937;
+  }
+}
+
+.modal-body {
+  padding: 24px;
+
+  .form-control {
+    border: 1.5px solid $border-color;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s ease-in-out;
+
+    &:focus {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+  }
+
+  .form-group {
+    margin: 10px 0 0 0;
+  }
+}
+
+.modal-footer {
+  border-top: 1px solid $border-color;
+  padding: 16px 24px;
+  background-color: #fafafa;
+
+  .btn {
+    border-radius: $btn-border-radius;
+    padding: 8px 20px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.15s ease-in-out;
+    border: none;
+
+    &.btn-primary-custom {
+      background-color: $primary-color;
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        background-color: darken($primary-color, 8%);
+        cursor: pointer;
+      }
+
+      &:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      &:disabled {
+        background-color: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

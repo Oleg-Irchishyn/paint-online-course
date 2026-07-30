@@ -1,0 +1,207 @@
+@import "./variables.scss";
+
+.toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 0 20px;
+  height: $toolbar-height;
+  background-color: $panel-background;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+  width: 100%;
+  border-bottom: 1px solid $border-color;
+  box-shadow: $shadow-sm;
+  z-index: 999;
+
+  @media (max-width: $breakpoint-sm) {
+    height: auto;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  // Контейнер кольору на тулбарі
+  .toolbar-color-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    // На десктопі показуємо нормальний напис "Palette:"
+    .toolbar__label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #4b5563;
+      margin-left: 12px;
+      display: inline-block;
+    }
+
+    // 🚀 На мобілці ховаємо слово "Palette:" і малюємо "P:"
+    @media (max-width: $breakpoint-sm) {
+      margin-left: auto; // Притискаємо вибір кольору праворуч на мобілці
+
+      .toolbar__label {
+        display: none !important; // Ховаємо довге слово
+      }
+
+      &::before {
+        content: "P:"; // Додаємо коротке P:
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7280;
+        margin-right: 4px;
+      }
+    }
+  }
+
+  input[type="color"] {
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    background: none;
+    padding: 0;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: scale(1.08);
+    }
+  }
+
+  &__btn {
+    height: 32px;
+    width: 32px;
+    border: 1px solid transparent;
+    outline: none;
+    border-radius: $btn-border-radius;
+    background-color: transparent;
+    background-size: 18px;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+
+    &:hover {
+      background-color: $btn-hover-bg;
+      border-color: $border-color;
+    }
+
+    &:active {
+      background-color: $btn-active-bg;
+      transform: scale(0.95);
+    }
+  }
+
+  .brush {
+    background-image: url("../assets/img/brush.png");
+  }
+  .rect {
+    background-image: url("../assets/img/rect.png");
+  }
+  .circle {
+    background-image: url("../assets/img/circle.png");
+  }
+  .eraser {
+    background-image: url("../assets/img/eraser.png");
+  }
+  .line {
+    background-image: url("../assets/img/line.png");
+  }
+
+  .undo {
+    background-image: url("../assets/img/undo.png");
+    margin-left: auto;
+
+    @media (max-width: $breakpoint-sm) {
+      margin-left: 0;
+    }
+  }
+  .redo {
+    background-image: url("../assets/img/redo.png");
+  }
+  .save {
+    background-image: url("../assets/img/save.png");
+  }
+}
+
+.setting-bar {
+  position: fixed;
+  top: $toolbar-height;
+  left: 0;
+  padding: 0 20px;
+  height: $toolbar-height;
+  background-color: $panel-background;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  border-bottom: 1px solid $border-color;
+  box-shadow: $shadow-sm;
+  gap: 20px;
+  z-index: 998;
+
+  @media (max-width: $breakpoint-sm) {
+    top: auto;
+    bottom: 0;
+    border-top: 1px solid $border-color;
+    border-bottom: none;
+    height: 50px;
+    justify-content: space-around;
+    padding: 0 10px;
+  }
+
+  // Спільний селектор для примусового приховування ВСІХ вкладених десктопних лабелів на мобільних пристроях
+  @media (max-width: $breakpoint-sm) {
+    label {
+      display: none !important;
+    }
+  }
+
+  // Загальні стилі десктопних підписів всередині інпутів
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b5563;
+    margin-right: 8px;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+
+    // 🚀 Псевдоелементи генерують W: та C: ВИКЛЮЧНО на мобілках
+    @media (max-width: $breakpoint-sm) {
+      &::before {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7280;
+        margin-right: 6px;
+      }
+
+      &:first-of-type::before {
+        content: "W:";
+      }
+
+      &:last-of-type::before {
+        content: "C:";
+      }
+    }
+  }
+
+  input[type="number"] {
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    padding: 3px 8px;
+    width: 60px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s ease;
+
+    &:focus {
+      border-color: $primary-color;
+    }
+  }
+}
